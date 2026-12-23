@@ -150,6 +150,7 @@ export enum Messages {
   NO_MATCHING_API_FOUND_ERROR = "No matching API found.",
   URL_OR_APIKEY_RETRIEVAL_ERROR = "Failed to retrieve URL or API key from the matched API.",
   TRANSACTION_NOT_FOUND_ERROR = "Transaction not found.",
+  BLOCKCHAIN_LOOKUP_FAILED_ERROR = "Could not reach the blockchain explorer. Please try again.",
   DATA_FETCHED_ERROR = "Failed to fetch data from the blockchain API.",
   DATA_FETCHED_SUCCESS = "Data successfully fetched from the blockchain API.",
   BLOCKCHAIN_API_ERROR_RESPONSE = "Blockchain API returned an error response (NOTOK).",
