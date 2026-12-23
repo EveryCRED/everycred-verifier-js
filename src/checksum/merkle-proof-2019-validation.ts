@@ -1,3 +1,4 @@
+import { fetchExplorerTransaction, TransactionMissingError } from "../utils/explorer-lookup";
 import { Buffer } from 'buffer';
 import { isEmpty } from 'lodash';
 import sha256 from 'sha256';
@@ -19,7 +20,6 @@ import { CreateResponse, NetworkResponseStatus } from '../models/checksum.model'
 import { ResponseMessage, VerificationConfig } from '../models/common.model';
 import {
   deepCloneData,
-  getDataFromAPI,
   getDataFromKey,
   isKeyPresent,
   isObjectEmpty
@@ -449,11 +449,15 @@ export class MerkleProofValidator2019 {
         this.blockchainApiResponse = await web3.eth.getTransaction(transactionID);
       } else {
         // Fetching data from the API using finalUrl
-        this.blockchainApiResponse = await getDataFromAPI(finalUrl);
+        this.blockchainApiResponse = await fetchExplorerTransaction(finalUrl);
       }
     } catch (error) {
-      this.progressCallback(Stages.fetchDataFromBlockchainAPI, Messages.BLOCKCHAIN_DATA_VALIDATE, false, Messages.TRANSACTION_NOT_FOUND_ERROR);
-      return { message: Messages.TRANSACTION_NOT_FOUND_ERROR, status: false };
+      // "Not found" only when the lookup itself worked; otherwise say the explorer was unreachable.
+      const reason = matchedAPI.rpc || error instanceof TransactionMissingError
+        ? Messages.TRANSACTION_NOT_FOUND_ERROR
+        : Messages.BLOCKCHAIN_LOOKUP_FAILED_ERROR;
+      this.progressCallback(Stages.fetchDataFromBlockchainAPI, Messages.BLOCKCHAIN_DATA_VALIDATE, false, reason);
+      return { message: reason, status: false };
     }
 
     // Explorer APIs (Etherscan/Polygonscan) reply HTTP 200 with { status: "0", message: "NOTOK", result }
